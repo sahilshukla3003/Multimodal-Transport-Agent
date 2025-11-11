@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Routes - Movi</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <div class="logo">🚌 MoveInSync</div>
+            <div class="nav-item" onclick="navigateTo('busDashboard.html')">
+                Bus Dashboard
+            </div>
+            <div class="nav-item active">
+                Manage Routes
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="header">
+                <h1>Manage Routes</h1>
+                <button class="btn btn-primary" onclick="refreshData()">Refresh</button>
+            </div>
+            <div class="content-area">
+                <div class="route-table">
+                    <h3>Routes</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Route Name</th>
+                                <th>Shift Time</th>
+                                <th>Direction</th>
+                                <th>Start Point</th>
+                                <th>End Point</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="routeTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Movi Chat Widget -->
+    <div class="chat-widget" id="chatWidget">
+        <div class="chat-header" onclick="toggleChat()">
+            <span class="chat-title">💬 Movi Assistant</span>
+            <span class="chat-minimize">−</span>
+        </div>
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="chat-input-area">
+            <button class="voice-btn" id="voiceBtn" onclick="toggleVoice()" title="Voice Input">🎤</button>
+            <button class="voice-btn" onclick="handleImageUpload()" title="Upload Image">📷</button>
+            <input type="text" class="chat-input" id="chatInput" placeholder="Ask Movi...">
+            <button class="chat-send-btn" onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        const currentPage = 'manageRoute';
+        let routes = [];
+
+        async function loadData() {
+            try {
+                console.log('[Refresh] Loading routes...');
+                
+                const res = await fetch('http://localhost:8000/api/routes');
+                routes = await res.json();
+                
+                console.log(`[Refresh] Loaded ${routes.length} routes`);
+                
+                displayRoutes();
+                showRefreshSuccess();
+                
+            } catch (error) {
+                console.error('[Refresh] Error loading routes:', error);
+                alert('Failed to refresh routes. Please check if the server is running.');
+            }
+        }
+
+        function showRefreshSuccess() {
+            // Visual feedback
+            const refreshBtn = document.querySelector('.btn-primary');
+            const originalText = refreshBtn.textContent;
+            refreshBtn.textContent = '✓ Refreshed';
+            refreshBtn.style.backgroundColor = '#27ae60';
+            
+            setTimeout(() => {
+                refreshBtn.textContent = originalText;
+                refreshBtn.style.backgroundColor = '';
+            }, 2000);
+        }
+
+        function displayRoutes() {
+            const tbody = document.getElementById('routeTableBody');
+            
+            if (routes.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 20px; color: #7f8c8d;">No routes available</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = routes.map(route => `
+                <tr>
+                    <td>${route.route_display_name}</td>
+                    <td>${route.shift_time}</td>
+                    <td>${route.direction}</td>
+                    <td>${route.start_point}</td>
+                    <td>${route.end_point}</td>
+                    <td>
+                        <span class="status-badge status-${route.status}">
+                            ${route.status}
+                        </span>
+                    </td>
+                    <td>
+                        ${route.status === 'active' ? 
+                            `<button class="btn btn-danger" onclick="deactivateRoute('${route.route_display_name}')">Deactivate</button>` :
+                            `<button class="btn btn-primary" onclick="activateRoute('${route.route_display_name}')">Activate</button>`
+                        }
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function deactivateRoute(routeName) {
+            if (typeof addMessageToChat === 'function' && typeof sendToAgent === 'function') {
+                addMessageToChat(`Deactivate route '${routeName}'`, 'user');
+                sendToAgent(`Deactivate route '${routeName}'`);
+            } else {
+                console.error('[Deactivate] Chat functions not available');
+                alert('Chat system not initialized. Please reload the page.');
+            }
+        }
+
+        function activateRoute(routeName) {
+            if (typeof addMessageToChat === 'function' && typeof sendToAgent === 'function') {
+                addMessageToChat(`Activate route '${routeName}'`, 'user');
+                sendToAgent(`Activate route '${routeName}'`);
+            } else {
+                console.error('[Activate] Chat functions not available');
+                alert('Chat system not initialized. Please reload the page.');
+            }
+        }
+
+        function refreshData() {
+            console.log('[Refresh Button] Clicked');
+            loadData();
+        }
+
+        function navigateTo(page) {
+            window.location.href = page;
+        }
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            console.log('[Routes Page] Initializing...');
+            loadData();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movi Transport Agent</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <div class="logo">🚌 MoveInSync</div>
+            <div class="nav-item active" onclick="navigateTo('busDashboard.html')">
+                Bus Dashboard
+            </div>
+            <div class="nav-item" onclick="navigateTo('manageRoute.html')">
+                Manage Routes
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="header">
+                <h1>Welcome to MoveInSync Shuttle</h1>
+            </div>
+            <div class="content-area">
+                <div style="text-align: center; padding: 50px;">
+                    <h2>Choose a page from the sidebar</h2>
+                    <p>Use Bus Dashboard for daily operations or Manage Routes for static assets</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function navigateTo(page) {
+            window.location.href = page;
+        }
+    </script>
+</body>
+</html>
