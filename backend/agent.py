@@ -13,7 +13,7 @@ import io
 import base64
 
 # Set up Gemini API
-GOOGLE_API_KEY = "AIzaSyAsFTtvVKoZR_vmVFQR62ECGlbv6sHiKlc"  # Replace with your key
+GOOGLE_API_KEY = ""  # Replace with your key
 os.environ["GOOGLE_API_KEY"] = GOOGLE_API_KEY
 genai.configure(api_key=GOOGLE_API_KEY)
 
